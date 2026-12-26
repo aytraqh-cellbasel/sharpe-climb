@@ -1,0 +1,30 @@
+name: backtest
+on: [push, workflow_dispatch]
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: baseline and variants
+        run: |
+          node tools/backtest.mjs --help || true
+          runv(){ rm -rf /tmp/v; cp -r strategy /tmp/v; eval "$2"; echo "=== $1"; node tools/backtest.mjs --candidate /tmp/v --head strategy --json || node tools/backtest.mjs --candidate /tmp/v --json || true; }
+          runv base "true"
+          runv anchor25 "sed -i 's/ANCHOR_W = 0.35/ANCHOR_W = 0.25/' /tmp/v/index.js"
+          runv anchor45 "sed -i 's/ANCHOR_W = 0.35/ANCHOR_W = 0.45/' /tmp/v/index.js"
+          runv outer20 "sed -i 's/OUTER_HEAD_W = 0.3/OUTER_HEAD_W = 0.2/' /tmp/v/index.js"
+          runv outer40 "sed -i 's/OUTER_HEAD_W = 0.3/OUTER_HEAD_W = 0.4/' /tmp/v/index.js"
+          runv raw40 "sed -i 's/RAW_HEAD_W = 0.5/RAW_HEAD_W = 0.4/' /tmp/v/index.js"
+          runv raw60 "sed -i 's/RAW_HEAD_W = 0.5/RAW_HEAD_W = 0.6/' /tmp/v/index.js"
+          runv cost08 "sed -i 's/COST_MULT = 0.11/COST_MULT = 0.08/' /tmp/v/index.js"
+          runv cost14 "sed -i 's/COST_MULT = 0.11/COST_MULT = 0.14/' /tmp/v/index.js"
+          runv l214 "sed -i 's/DAILY_L2 = 1.8/DAILY_L2 = 1.4/' /tmp/v/index.js"
+          runv l222 "sed -i 's/DAILY_L2 = 1.8/DAILY_L2 = 2.2/' /tmp/v/index.js"
+          runv momdamp40 "sed -i 's/MOM_DAMP = 0.55/MOM_DAMP = 0.4/' /tmp/v/index.js"
+          runv momdamp70 "sed -i 's/MOM_DAMP = 0.55/MOM_DAMP = 0.7/' /tmp/v/index.js"
+          runv anchormom10 "sed -i 's/ANCHOR_MOM = 0.2/ANCHOR_MOM = 0.1/' /tmp/v/index.js"
+          runv anchormom30 "sed -i 's/ANCHOR_MOM = 0.2/ANCHOR_MOM = 0.3/' /tmp/v/index.js"
+          runv primmom03 "sed -i 's/PRIM_MOM = 0.06/PRIM_MOM = 0.03/' /tmp/v/index.js"
+          runv primmom10 "sed -i 's/PRIM_MOM = 0.06/PRIM_MOM = 0.1/' /tmp/v/index.js"
